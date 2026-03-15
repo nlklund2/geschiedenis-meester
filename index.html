@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geschiedenis HAVO 2 - De Nederlandse Opstand</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f1f5f9; color: #1e293b; }
+        .app { min-height: 100vh; display: flex; flex-direction: column; }
+        header { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white; padding: 20px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+        header h1 { font-size: 28px; margin-bottom: 5px; }
+        header p { font-size: 14px; opacity: 0.9; }
+        .header-streak { font-size: 18px; font-weight: bold; color: #fbbf24; }
+        .content { flex: 1; padding: 20px; max-width: 1200px; margin: 0 auto; width: 100%; }
+        .welcome-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; gap: 30px; }
+        .welcome-box { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 500px; text-align: center; }
+        .welcome-box h2 { font-size: 32px; margin-bottom: 15px; background: linear-gradient(135deg, #f97316, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .welcome-box p { color: #666; margin-bottom: 25px; line-height: 1.6; }
+        .welcome-box input { width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 16px; transition: border-color 0.3s; }
+        .welcome-box input:focus { outline: none; border-color: #f97316; }
+        .btn { padding: 12px 24px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: all 0.3s; font-weight: 600; }
+        .btn-primary { background: linear-gradient(135deg, #f97316, #ea580c); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(249, 115, 22, 0.3); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-secondary { background: white; color: #f97316; border: 2px solid #f97316; }
+        .btn-secondary:hover { background: #f97316; color: white; }
+        .btn-ghost { background: transparent; color: #666; border: 2px solid #e2e8f0; }
+        .btn-ghost:hover { background: #f1f5f9; color: #1e293b; }
+        .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center; }
+        .stat-value { font-size: 32px; font-weight: bold; color: #f97316; margin: 10px 0; }
+        .stat-label { color: #666; font-size: 14px; }
+        .sections-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .section-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.3s; cursor: pointer; }
+        .section-card:hover:not(.section-card.locked) { transform: translateY(-4px); box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+        .section-card.locked { opacity: 0.6; cursor: not-allowed; }
+        .section-header { padding: 20px; color: white; font-weight: bold; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+        .section-content { padding: 20px; }
+        .section-content h3 { margin-bottom: 10px; font-size: 18px; }
+        .progress-bar { background: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden; margin: 10px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #f97316, #ea580c); transition: width 0.3s; }
+        .buttons-group { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+        .theory-view { background: white; border-radius: 16px; padding: 30px; max-width: 900px; margin: 0 auto; line-height: 1.8; }
+        .theory-view h2 { color: #1e293b; margin-bottom: 20px; font-size: 28px; }
+        .theory-view h3 { color: #334155; margin-top: 30px; margin-bottom: 15px; font-size: 20px; }
+        .theory-view h4 { color: #475569; margin-top: 20px; margin-bottom: 10px; font-size: 16px; font-weight: 600; }
+        .theory-view p { margin-bottom: 15px; color: #475569; }
+        .theory-view ul, .theory-view ol { margin-left: 25px; margin-bottom: 15px; color: #475569; }
+        .theory-view li { margin-bottom: 8px; }
+        .info-box { background: #f0f9ff; border-left: 4px solid #0ea5e9; padding: 15px; margin: 20px 0; border-radius: 8px; }
+        .info-box.warning { background: #fef3c7; border-left-color: #f59e0b; }
+        .info-box.success { background: #ecfdf5; border-left-color: #10b981; }
+        .info-box.skill { background: #fce7f3; border-left-color: #ec4899; }
+        .timeline { position: relative; margin: 30px 0; padding: 20px 0; }
+        .timeline-item { display: flex; margin-bottom: 25px; gap: 20px; }
+        .timeline-dot { width: 20px; height: 20px; background: #f97316; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+        .timeline-content { flex: 1; }
+        .timeline-content strong { color: #1e293b; }
+        .person-card { background: linear-gradient(135deg, #f0f9ff, #ecfdf5); border: 2px solid #0ea5e9; border-radius: 12px; padding: 20px; margin: 20px 0; display: flex; gap: 20px; align-items: center; }
+        .person-emoji { font-size: 60px; flex-shrink: 0; }
+        .person-info h4 { color: #1e293b; margin-bottom: 8px; }
+        .person-info p { color: #475569; margin-bottom: 5px; font-size: 14px; }
+        .practice-view { background: white; border-radius: 16px; padding: 30px; max-width: 700px; margin: 0 auto; }
+        .question-card { margin-bottom: 25px; }
+        .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .question-number { font-size: 14px; color: #666; }
+        .question-text { font-size: 18px; margin-bottom: 20px; color: #1e293b; font-weight: 500; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option { padding: 12px 15px; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; transition: all 0.3s; background: white; text-align: left; }
+        .option:hover { border-color: #f97316; background: #fff7ed; }
+        .option.selected { border-color: #f97316; background: #fff7ed; }
+        .option.correct { border-color: #10b981; background: #ecfdf5; color: #059669; }
+        .option.incorrect { border-color: #ef4444; background: #fee2e2; color: #dc2626; }
+        .option.disabled { cursor: not-allowed; opacity: 0.6; }
+        .text-input { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 16px; margin-bottom: 10px; font-family: inherit; }
+        .text-input:focus { outline: none; border-color: #f97316; }
+        .timeline-order-item { padding: 15px; background: white; border: 2px solid #e2e8f0; border-radius: 8px; margin: 10px 0; cursor: pointer; transition: all 0.3s; display: flex; justify-content: space-between; align-items: center; }
+        .timeline-order-item:hover { border-color: #f97316; background: #fff7ed; }
+        .timeline-order-item.selected { border-color: #10b981; background: #ecfdf5; }
+        .timeline-order-number { background: #f97316; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .feedback { padding: 15px; border-radius: 8px; margin-top: 15px; font-weight: 500; }
+        .feedback.correct { background: #ecfdf5; color: #059669; border: 2px solid #10b981; }
+        .feedback.incorrect { background: #fee2e2; color: #dc2626; border: 2px solid #ef4444; }
+        .xp-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #f97316; color: white; padding: 20px 40px; border-radius: 12px; font-weight: bold; font-size: 24px; z-index: 2000; animation: float-up 1s ease-out forwards; }
+        @keyframes float-up { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -150%) scale(0.5); } }
+        .donut-chart { width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(#10b981 0% 0%, #e2e8f0 0%); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #1e293b; margin: 0 auto; position: relative; } .donut-chart::before { content: ""; position: absolute; width: 60px; height: 60px; border-radius: 50%; background: white; }
+        .test-controls { background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .timer { font-size: 24px; font-weight: bold; color: #f97316; }
+        .timer.warning { color: #ef4444; animation: blink 1s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .results-screen { background: white; border-radius: 16px; padding: 40px; max-width: 600px; margin: 0 auto; text-align: center; }
+        .results-screen h2 { color: #1e293b; margin-bottom: 20px; font-size: 28px; }
+        .grade-circle { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #f97316, #ea580c); color: white; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: bold; margin: 20px auto; box-shadow: 0 8px 16px rgba(249, 115, 22, 0.3); }
+        .results-details { text-align: left; background: #f1f5f9; padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .results-details p { display: flex; justify-content: space-between; margin: 10px 0; color: #475569; }
+        .nav-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+        @media (max-width: 768px) {
+            header h1 { font-size: 20px; }
+            .content { padding: 15px; }
+            .theory-view, .practice-view { padding: 20px; }
+            .buttons-group { flex-direction: column; }
+            .buttons-group .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const SECTIONS = [
+            { id: 1, title: "De Kerkelijke Scheuring & Reformatie", emoji: "⛪", color: "#F97316", reference: "§3.5" },
+            { id: 2, title: "Keizerlijke Karel", emoji: "👑", color: "#2563EB", reference: "§4.3" },
+            { id: 3, title: "Een Onrustige Opstand", emoji: "⚔️", color: "#DC2626", reference: "§4.4" }
+        ];
+
+        const THEORY_CONTENT = {
+            1: {
+                sections: [
+                    {
+                        title: "Ontevredenheid over de Christelijke Kerk",
+                        content: `In de 16e eeuw hoorde bijna iedereen in Europa bij de christelijke kerk. 🏰 De paus in Rome (hoofd van de Rooms-Katholieke Kerk) was de hoogste geestelijke leider. De geestelijken vormden de eerste stand en hadden veel macht.
+
+Maar er was VEEL kritiek op de kerk:
+
+• De paus had zijn eigen wetboek met regels die niet in de Bijbel stonden
+• Geestelijken leefden niet volgens de Bijbel, maar gingen zich te buiten aan rijkdom en luxe
+• Bisschoppen woonden in rijkversierde huizen en hadden grote inkomsten
+• Ketters (mensen met ander geloof) werden gemarteld en streng gestraft 😔
+• **AFLATEN**: Dit waren documenten waarmee de paus zonde kon "kwijtschelden". Mensen betaalden geld om deze aflaten te kopen - eigenlijk alsof je een plekje in de hemel kon "kopen"! 💰
+  - Dit was BEDROG! Je kon zonde niet zomaar betalen!
+• Het geld van aflaten ging niet naar de armen, maar naar de bouw van de prachtige **Sint-Pietersbasiliek** in Rome (de grootste kerk ter wereld)
+  - Paus Leo X verdiende enorm veel geld met aflaten
+
+✨ **Wist je dat?** De Sint-Pietersbasiliek was zo duur dat het geld van miljoenen aflaten ernaartoe ging!`
+                    },
+                    {
+                        title: "Maarten Luther (1483-1546) - De Reformator",
+                        content: `Maarten Luther was een Duitse monnik uit Wittenberg. Hij was zeer teleurgesteld over de corruptie in de kerk en haar praktijken.
+
+In het jaar **1517** schreef Luther zijn beroemde **95 stellingen** (95 kritiekpunten) op het papiament. 📜 Hij spijkerde deze aan de kerkedeur van Wittenberg!
+
+**Luthers Kerninzichten:**
+• Alleen **innerlijk geloof** en vertrouwen in God konden de mens redden
+• Iedereen kon door **zelf de Bijbel te lezen** in contact met God komen - je hoefde geen priester of aflaten nodig
+• De **paus en de kerk hadden te veel macht** en waren corrupt
+• Geloof kan niet gekocht worden met geld
+
+**De Reactie van de Kerk:**
+De paus **Leo X** accepteerde de kritiek absoluut niet! ⚠️ Hij stuurde Luther een **pauselijke bul** (een officiële brief met ultimatum): "Stop met je kritiek of je wordt uitgeworpen!"
+
+Luther **verbrandde de bul publiekelijk** in 1520 als teken van verzet! Dit was extreem brutaal.
+
+**De Ban:**
+De Keizer **Karel V** veroordeelde Luther bij de Rijksdag van Worms (1521). Luther werd **in de ban gedaan** (excommunicatie) - uit de kerk gezet! Hij werd ook **vogelvrij** verklaard - iedereen mocht hem doden!
+
+Gelukkig werd Luther beschermd door de Duitse vorst **Frederik de Wijze**. Luther kon zich schuilhouden op het kasteel Wartburg en vertaalde het **Nieuwe Testament naar het Duits**, zodat gewone Duitsers het konden lezen.
+
+✨ **Wist je dat?** Luther zat opgesloten in een kasteel en schreef 200 pagina's per maand!`
+                    },
+                    {
+                        title: "De Reformatie - Een Nieuwe Kerk Ontstaat",
+                        content: `De **Reformatie** was de beweging om de kerk te hervormen. Luther en zijn volgers creëerden een geheel nieuwe, onafhankelijke kerk zonder de paus!
+
+**Wat Veranderde in de Protestantse Kerk:**
+• **Geen paus meer** - de gemeenschap leidt zichzelf
+• **Geen rijkdommen en paleizen** - eenvoud
+• Alleen **twee sacramenten** (heilige handelingen): doop en avondmaal (in plaats van zeven)
+• **Predikanten moesten theologisch geschoold zijn** - niet zomaar priester zonder kennis
+• **Iedereen kon zelf de Bijbel lezen** en begrijpen - niet alleen priesters
+• **Geloof in het Duitse** (en andere talen) in plaats van alleen Latijn
+
+De **Lutheranen** (aanhangers van Luther) verspreidden zich snel door Duitsland, Scandinavië, delen van Polen en andere landen. 🌍
+
+**De Godsdienstvrede van Augsburg (1555):**
+Na veel strijd erkende Keizer Karel V in 1555 het protestantisme officieel. De afspraak was:
+**"Wiens gebiedsrecht, diens geloof"** - elk vorst bepaalde zelf welke godsdienst in zijn land zou gelden.
+
+Dit was een belangrijke stap naar **meer tolerantie** en minder geweld!
+
+✨ **Wist je dat?** Dit was een van de eerste "vredesverdragen" over religie in Europa!`
+                    }
+                ]
+            },
+            2: {
+                sections: [
+                    {
+                        title: "Karel V - Keizer van een Wereld",
+                        content: `**Filips de Schone** (vader van Karel V) overleed in 1506. Zijn zoon Karel erfde al jong grote gebieden. In **1515** werd Karel de landsheer van de Nederlandse gewesten! 👑
+
+Met zijn andere erfenissen door strategische huwelijken werd Karel een van de machtigste vorsten van Europa:
+• **Koning van Spanje** 🇪🇸
+• **Keizer van het Duitse Rijk** (Heilige Rooms Keizer)
+• **Landsheer van de Nederlanden** 🇳🇱 (Graafschappen, Hertogdommen)
+• **Heerser over Spaanse koloniën** in Amerika (Mexico, Peru) 🌎
+
+Dit was zó'n groot imperium dat men zei: **"Het Rijk waar de zon nooit onderging"** - 24 uur per dag scheen ergens de zon over Karels grondgebied! Dit was het grootste rijk sinds Karel de Grote!
+
+**Het Bestuur van de Nederlanden:**
+• **Margaretha van Oostenrijk** (Karels tante) werd **landvoogdes** (gouvernante) en regeerde van **1507-1530**. Zij deed veel voor het gezag van Karel.
+• In **1531** richtte Karel de **Collaterale Raden** in - drie belangrijke raden met veel macht:
+  - **Raad van State**: buitenlandse zaken en oorlogsvoering
+  - **Geheime Raad**: binnenlandse wetgeving en interne zaken
+  - **Raad van Financiën**: geldkwesties en belastingen
+
+✨ **Wist je dat?** Karel V sprak minstens 6 talen vloeiend!`
+                    },
+                    {
+                        title: "De Centralisatiepolitiek",
+                        content: `Karel V had een groot droom: **één groot rijk met overal dezelfde wetten en dezelfde bestuur**. Dit heette **centralisatie**. 🏛️
+
+**Wat Karel Wilde:**
+• Alle Nederlandse gewesten moesten dezelfde centrale regering gehoorzamen
+• Ze moesten veel **meer belastingen betalen** voor Karels dure oorlogen
+• Ze verloren hun **eigen macht en onafhankelijkheid** - lokale vorsten konden niet meer zelf beslissen
+• Centraal gezag vanuit Spanje
+
+**Waarom Zoveel Belastingen?** 💸
+Karel voerde **dure oorlogen**:
+- Tegen **Frankrijk** (zijn grote rivaal) - vier oorlogen!
+- Tegen het **Ottomaanse Rijk** (Turkije) uit het Midden-Oosten
+- Deze oorlogen kostten enorm veel geld dat ergens vandaan moest komen
+
+**Hoe Voelden Nederlanders Hierover?** 😠
+De Nederlanders waren **NOT blij**! Ze waren trots op:
+- Hun eigengemaakte wetten (privileges)
+- Hun onafhankelijkheid
+- Hun eigen handelsrechten
+
+Ze wilden niet dat iemand van buitenaf (vooral niet uit Spanje) hun alles ging bevelen en hun rijkdommen ging afpakken!
+
+✨ **Wist je dat?** Nederland betaalde meer belasting dan bijna welk ander gebied van Karel V!`
+                    },
+                    {
+                        title: "De Reformatie Bereikt Nederland",
+                        content: `De Reformatie van Maarten Luther verspreidde zich snel naar Nederland! 📡
+
+**Lutheranen:** Volgers van Maarten Luther. Ze geloofden in directe relatie met God, zonder paus.
+
+**Calvinisten:** **Johannes Calvijn** (een Fransman) was geïnspireerd door Luther, maar had zijn eigen inzichten:
+• Extra nadruk op **soberheid en zelfbeheersing** - geen rijkdom, geen luxe
+• De kerk moest door **de gelovigen zelf worden geleid** - democratische kerk
+• **Gods voorbeschikking** - God bepaalt van tevoren wie gered wordt
+• Hard werken is goed - het toont Gods zegen
+
+Beide groepen werden samen **protestanten** genoemd - ze protesteerden tegen de paus!
+
+**In Nederland Groeiden de Protestantse Gemeentes Snel.** 🚀 Veel mensen wilden weg van Rome en de corruptie!`
+                    },
+                    {
+                        title: "Karel V's Harde Hand - De Bloedplakkaten",
+                        content: `Karel V zelf was een trouwe **katholiek**. Hij dacht dat protestanten gevaarlijk waren en het Rijk zouden destabiliseren.
+
+In **1550** kondigde hij de **Bloedplakkaten** af. 📜 Deze waren wetten die zeiden:
+**"Ketters (protestanten) mogen niet bestaan. Het is verboden protestants te zijn. Straf: dood!"**
+
+**De Inquisitie:**
+Om ketters op te sporen en te vervolgen richtte Karel de **Inquisitie** in. Dit was een speciale rechtbank die:
+• Ketterjagers stuurde om protestanten op te sporen
+• Hen arresteerde en ondervroeg (vaak met foltering)
+• Hen tot gehoorzaamheid dwong of veroordeelde
+
+**De Straffen Waren Verschrikkelijk:**
+• Je bezittingen werden **in beslag genomen**
+• Je werd **gemarteld** (pijn doen om je aan te zetten te spreken)
+• Je werd **levend verbrand** 🔥 (executie door vuur)
+
+Deze harde aanpak was bedoeld om het protestantisme te stoppen, maar het had het **tegenovergestelde effect** - steeds meer mensen sympathiseerden met de protestanten!
+
+**Abdicatie (Afstand Nemen):**
+In **1555** trad Karel V af vanwege zijn slechte gezondheid. Zijn zoon **Filips II** erfde de Nederlandse gewesten.
+
+✨ **Wist je dat?** Karel V was uitgeput van alle oorlogen en dacht: "Ik kan niet meer!"
+
+**Vaardigheden: Oorzaken & Gevolgen van de Bloedplakkaten**
+- **Oorzaak:** Karel wilde protestanten elimineren
+- **Direct gevolg:** Veel protestanten werden gearresteerd en geëxecuteerd
+- **Indirect gevolg:** Protestanten voelden zich vervolgd en verzetten zich meer
+- **Onbedoeld gevolg:** Steeds meer mensen sympathiseerden met protestanten!`
+                    }
+                ]
+            },
+            3: {
+                sections: [
+                    {
+                        title: "Filips II - Een Nog Strengere Vorst",
+                        content: `Filips II werd geboren in Spanje en was een echte Spanjaard. Hij sprak **geen Nederlands, Frans of Duits**. 😠 Hij kende Nederland niet goed en had nog minder geduld dan zijn vader Karel V!
+
+Filips wilde nog **veel strenger** zijn:
+• Nog meer **centralisatie** - volledige macht voor Spanje
+• Nog meer **katholicisme** - protestanten moeten weg
+• Nog meer **belastingen** - Nederland moest voor Spaanse oorlogen betalen
+
+Zijn tante **Margaretha van Parma** (halfzus van Filips) werd **landvoogdes** en probeerde deze strenge politiek door te voeren. Maar zij was voorzichtiger dan Alva zou zijn.
+
+In 1566 gebeurde er echter iets wat Filips niet had voorzien... ⚡`
+                    },
+                    {
+                        title: "De Smeekschrift der Edelen (April 1566)",
+                        content: `In april 1566 deden ongeveer **200 lage edelen** iets dapperstadig: ze schreven samen een **smeekschrift** (verzoekschrift/petitie) aan Filips II. 📋
+
+**Wat Vroegen Ze?**
+"Alstublieft, Uw Majesteit, stop met de kettervervolgingen! Dit maakt het volk boos en onrustig!"
+
+Ze hopen dat Filips zou inzien dat de Bloedplakkaten meer kwaad dan goed deden.
+
+**De Reactie:**
+Margaretha van Parma stuurde het smeekschrift door naar Filips II, maar gaf aan de edelen slechts **vage toezeggingen** - eigenlijk niks concreets. Ze beloofde voorzichtigheid, maar veranderde niks.
+
+Dit teleurstelde de edelen enorm. Ze wilden echt verandering! ⚠️
+
+✨ **Wist je dat?** Deze edelen noemden zichzelf "Geuzen" - het woord dat voor hen als scheldwoord was bedoeld!`
+                    },
+                    {
+                        title: "Hagepreken en De Beeldenstorm (10 Augustus 1566)",
+                        content: `Na het Smeekschrift organiseerden protestanten **hagepreken** - verboden protestantse preken buiten de stadspoorten. "Hage" betekent heg of buiten.
+
+Gevluchte calvinisten kwamen terug naar Nederland speciaal voor deze geheime bijeenkomsten. Ze preekten tegen de paus, aflaten, en tegen de onderdrukking.
+
+**Op 10 Augustus 1566 gebeurde het Onverwachts: De Beeldenstorm** 🌪️💥
+
+De woede van het volk barstte uit! Wat begon als enkele hagepreken ontaardde in massaal geweld.
+
+**Wat Gebeurde:**
+Groepen fanatieke calvinisten stortten zich op katholieke kerken. Ze:
+• Gooiden beelden van heiligen kapot ⚰️ ("afgodenstukken")
+• Sloopten altaren en kasten
+• Braken glas-in-loodramen
+• Stalen goudwerk en zilverwerk
+• Verbrandden priestergewaden
+
+De beeldenstorm verspreidde zich door het hele **westen van de Nederlanden** - Amsterdam, Breda, Antwerpen, overal! 🔥 Het duurde één nacht!
+
+**Waarom Beelden?**
+Protestanten geloofden dat je geen beelden van heiligen moest aanbidden - dat was **afgodserij** volgens de Bijbel! De beelden waren symbolen van pauselijke macht.
+
+Deze nacht schudde het hele land wakker. Filips II zou furieus zijn... 😡
+
+✨ **Wist je dat?** De Beeldenstorm maakte het onmogelijk meer te doen alsof protestanten marginaal waren - ze waren overal!`
+                    },
+                    {
+                        title: "De Hertog van Alva - De IJzeren Hertog",
+                        content: `Filips II was razend van woede over de beeldenstorm. Hij stuurde zijn beste generaal naar Nederland met een groot leger: **Ferdin, Hertog van Alva**, bekend als de **"IJzeren Hertog"** ⚒️ (hard, zonder medelijden).
+
+Alva kreeg **volledige macht** (onbeperkte volmacht) van Filips II om drie missies uit te voeren:
+
+**1. Straf de Beeldenstormers:**
+Alva richtte de **"Raad van Beroerten"** in (ook wel **"Bloedraad"** genoemd omdat zoveel mensen er ter dood werden veroordeeld).
+- Honderden verdachten werden gearresteerd en veroordeeld
+- Veel **onschuldige mensen** werden ervan beschuldigd beeldenstormers te zijn
+- **Executies door ophanging en verbranding** waren normaal
+- Atmosfeer van angst en terreur
+
+**2. Legaliseer het Katholicisme:**
+Protestanten moesten zich bekeren tot katholicisme of **vluchten het land uit**.
+
+**3. Centraliseer het Bestuur:**
+Alva wilde het gezag van de Spaanse kroon versterken en lokale macht afnemen.
+
+**De Tiende Penning:**
+Alva's ergste en meest impopulaire maatregel was een nieuwe belasting: **10% (tiende penning) op ALLE producten en winsten!** 💸
+- Dit zou voor **altijd gelden** - niet eenmalig
+- Alles wat werd verkocht, belast
+- Dit zou Nederland veel armer maken
+
+De Nederlanders waren **hierover woest en boos**. Ze wilden niet dat hun geld naar Spanje ging om Spaanse oorlogen te financieren.
+
+**Gevolg:**
+Veel edelen **vluchtten uit Nederland** omdat ze zagen dat ze niet met geweld konden winnen. Ze zochten hun toevlucht in het buitenland (vooral Duitsland en Frankrijk). ⛵
+
+✨ **Wist je dat?** Alva voerde meer doodstraffen uit dan bijna welke andere generaal van zijn tijd!`
+                    },
+                    {
+                        title: "De Geuzen en Willem van Oranje",
+                        content: `De gevluchte edelen organiseerden zich buiten Nederland en noemden zichzelf de **Geuzen** (eigenlijk een scheldwoord dat door Spanje werd gebruikt, maar zij namen het over als trotsering). 🏴
+
+De grootste leider van de Geuzen was **Willem van Oranje** (1533-1584), later bekend als **Willem de Zwijger**. Waarom "Zwijger"? Omdat hij slim was, voorzichtig met zijn woorden en niet zomaar alles zei - hij speelde politieke spellen slim! 🤐
+
+**BELANGRIJK:** Willem was geen rebel tegen de **KONING**, maar tegen de **REGERING van Alva!**
+
+Hij zei: "Ik hou van Filips II als mijn koning, maar ik verzet me tegen Alva's tirannie en onrechtvaardigheid!"
+
+Dit was politiek slim - hij kon zeggen: "Het gaat niet om opstand tegen autoriteit, het gaat om **onrechtvaardigheid en schending van onze rechten**!" ⚖️
+
+**Watergeuzen:**
+Sommige Geuzen namen **zee-routes** langs de Nederlandse kust. Zij werden **Watergeuzen** (zeegeuzen) genoemd.
+
+**Belangrijkste Gevechten van Willem en Zijn Geuzen:**
+
+🗓️ **Slag bij Heiligerlee (1568)**
+Dit wordt beschouwd als het **BEGIN van de Nederlandse Opstand**. Hier vielen de eerste ernstige schoten! Willem viel Spaanse troepen aan in het noorden.
+
+🗓️ **Inname van Den Briel (1 april 1572)**
+De Watergeuzen waren op zoek naar voedsel en slopen Den Briel in. Ze verwachtten niet dat ze de stad zouden innemen! Maar de Spaanse bezetting was zwak. 🎉 Een groot succes!
+
+Men zei over dit moment: **"Op 1 april verloor Alva Den Briel"**
+
+Dit was een keerpunt! Andere steden sloten zich nu ook aan bij de opstand!
+
+🗓️ **Beleg van Leiden (Oktober 1573 - 3 Oktober 1574)**
+De Spanjaarden belegden (omsingelden) de stad Leiden en probeerden het uit te hongeren (sterven van honger). De inwoners leden verschrikkelijk honger, maar gaven niet op! Ze aten paarden, huisdieren, zelfs dieren en plantjes.
+
+Uiteindelijk werden ze **ontzet** (bevrijd) door Nederlandse troepen onder Willem van Oranje die de **dijken doorstaken** en het water losleten! 💧 Voedsel kon nu per boot worden aangevoerd en de Spanjaarden trokken zich terug.
+
+**Deze Overwinningen Gaven Hoop!** De Opstand groeide! 🚀
+
+✨ **Wist je dat?** Leiden werd later beschermd door hoge muren vanwege dit beleg!`
+                    },
+                    {
+                        title: "De Unie van Utrecht en Unie van Atrecht (1579)",
+                        content: `De Nederlandse gewesten moesten samenwerken om tegen Spanje te vechten, maar ze kregen veel ruzie over **godsdienst**. In 1579 sloten ze twee belangrijke, maar **verschillende** verdragen:
+
+**Unie van Atrecht (Arras) - Mei 1579**
+• De **zuidelijke gewesten** (huiding België)
+• Werden het snelst van hun kant van de strijd af
+• Maakten **vrede met Spanje**
+• Bleven **katholiek** (accepteerden Filips II's religie)
+• Wapenstilstand, later volledige terugkeer naar Spaanse gezag
+• "We geven op, het is niet het gevecht waard"
+
+**Unie van Utrecht (Union of Utrecht) - Januari 1579**
+• De **noordelijke gewesten** (huiding Nederland)
+• Zworen samen dat ze **zouden doorgaan met de strijd!** 💪
+• Bleven **protestants** (lutheraans en calvinist)
+• Zekerden: "Wij geven nooit op!"
+• "Eendracht maakt macht" - sterker samen
+
+**Dit Moment Was Zeer Belangrijk** - van nu af aan werden **Noord en Zuid echt gescheiden**. 🗺️ De Republiek (Noord) zou onafhankelijk worden, maar het Zuiden zou lang onder Spaans gezag blijven.
+
+✨ **Wist je dat?** Dit is het moment waarop Nederland en België hun wegen scheiden!`
+                    },
+                    {
+                        title: "Het Plakkaat van Verlatinghe (1581) - Onafhankelijkheid!",
+                        content: `In **1581** gingen de noordelijke gewesten nog verder dan ooit: ze gaven het **Plakkaat van Verlatinghe** (Edict of Abjuration) uit. 📜
+
+Dit was eigenlijk een **ONAFHANKELIJKHEIDSVERKLARING!** Het zei:
+
+**"We erkennen Filips II niet meer als onze koning!"**
+
+Dit was **REVOLUTIONAIR!** 🎆 Ze zeiden niet "we verzetten ons tegen je regering" - ze zeiden "je bent niet meer onze vorst!"
+
+**Waarom Dit Doen?**
+Filips II had **alle vertrouwen gebroken**:
+- Te veel belastingen opgelegd (vooral de Tiende Penning)
+- Protestanten vermoord en vervolgd (Bloedplakkaten)
+- Alva's tirannie niet tegengehouden
+- De rechten van de Nederlanders geschonden
+- Zich als dictator gedragen
+
+**De Nederlandse Argument:**
+Zij zeiden: "Vorsten moeten hun volk beschermen. Als een vorst dit niet doet, mag het volk hem afzetten!"
+
+Dit was een zeer moderne gedachte voor 1581! Het zou inspiratie geven voor later Amerikaanse en Franse revoluties!
+
+Dit moment wordt gezien als het **BEGIN van de Republiek der Zeven Verenigde Nederlanden**. 🇳🇱
+
+✨ **Wist je dat?** Dit was een van de eerste keren in Europa dat een land zei: "Nee, je bent niet langer onze koning!"`
+                    },
+                    {
+                        title: "Willem van Oranje - De Vader des Vaderlands",
+                        content: `Willem van Oranje werd het gezicht van het verzet tegen Filips II. 👑
+
+**Zijn Lied: Het Wilhelmus**
+Willem (en zijn volgers) schreven het **Wilhelmus** - dit werd het **nationale volkslied van Nederland!** 🎵 Het is nog steeds ons volkslied!
+
+De eerste regel: "Wilhelmus van Nassouwe ben ik van duitsen bloed..."
+
+Een zeer belangrijke regel: **"De koning van Hispanje heb ik altijd geëerd..."**
+Dit toont aan dat Willem zich niet tegen de **KONING** zelf verzette, maar tegen diens **REGERING en ongerechtigheid**.
+
+**Vogelvrij en Gevloerd:**
+Filips II voelde zich verraden door Willem. Hij veroordeelde Willem tot **vogelvrij** - iemand mag hem zonder straf doden! 😱
+
+Maar Willem bleef standvastig. Hij vluchtte en leidde de opstand van buitenaf.
+
+**De Moord (10 Juli 1584):**
+De noodlot haalde Willem in. Een Franse moordenaar, **Balthasar Gerards**, vermoordde Willem in het **Prinsenhof** in Delft op 10 juli 1584. 💔
+
+Willem van Oranje stierf voor zijn zaak, maar zijn erfenis bleef voor altijd voortleven. De Nederlanders noemden hem **"Vader des Vaderlands"** - de grondlegger van ons land!
+
+✨ **Wist je dat?** Het Wilhelmus begint met "Willem van Nassau" - Willem was prins van Nassau!`
+                    },
+                    {
+                        title: "De Republiek der Zeven Verenigde Nederlanden (1588)",
+                        content: `Na Willem van Oranjes dood zette zijn zoon **Maurice van Oranje** het verzet voort. De noordelijke gewesten werkten samen en vormden in **1588** de **Republiek der Zeven Verenigde Nederlanden**. 🇳🇱
+
+Dit was uniek! Geen koning, geen vorst, maar een **republiek** - een regering door afgevaardigden van de verschillende gewesten!
+
+**De Zeven Provincies Waren:**
+1. Holland (groot, rijk, veel macht)
+2. Zeeland (maritiem, belangrijk voor marine)
+3. Utrecht (centraal)
+4. Gelderland (groot, grensgebied)
+5. Overijssel
+6. Friesland
+7. Groningen
+
+Elk had eigen macht en Statenvergaderingen (parlement), maar werkten samen voor defensie en buitenlandse zaken.
+
+**Waarom Was Dit Revolutionair?** 🚀
+• In die tijd was iedereen nog koning of vorst!
+• Een **republiek zonder vorst** - niemand had dat ooit gezien in Europa!
+• Dit was een experiment in **democratie** lang voor Amerika (1776)!
+• Macht was verdeeld, niet in handen van één persoon
+• Dit zou model staan voor latere republiekvorming!
+
+✨ **Wist je dat?** De VS constitutie werd geïnspireerd door de Nederlandse republiek!`
+                    },
+                    {
+                        title: "Het Twaalf-jarig Bestand (1609-1621)",
+                        content: `Jaren lang vochten de Republiek en Spanje. Het was **uitputtend en duur** voor beide zijden. 💸
+
+In **1609** sloten ze een afspraak: het **12-jarig bestand** (wapenstilstand/truce).
+
+Dit betekent:
+• **12 jaar lang geen oorlog** - beide zijden accepteren status quo
+• Beide zijden konden **bijkomen en herstellen**
+• Tijd voor **economie en handel**
+
+Nederland gebruikte deze 12 jaar om **sterker en rijker te worden!** 💰
+
+Dit was het begin van de **Nederlandse Gouden Eeuw**:
+- Amsterdam werd wereldhandelsknooppunt
+- Nederlandse scheepsbouw was de beste ter wereld
+- Kunsten en wetenschap bloeide op
+- Welvaart voor veel Nederlanders
+
+**Maar:** In **1621** was het bestand voorbij. Spanje wilde weer aanvallen en de Republiek heroveren. Een nieuwe fase van oorlog begon.
+
+✨ **Wist je dat?** Spanje was eigenlijk net zo uitgeput als Nederland - beide wilden gewoon vrede!`
+                    },
+                    {
+                        title: "De Vrede van Münster (1648) - Het Einde",
+                        content: `Na **TACHTIG JAAR** van strijd! ⚔️ (Dit is waarom het "Tachtigjarige Oorlog" heet! 1568-1648 = 80 jaren van onderbreking en oorlog!)
+
+In **1648** werd de **Vrede van Münster** gesloten (in de Duitse stad Münster).
+
+Dit was een **HISTORISCH MOMENT!** 🎉
+
+**Wat Gebeurde:**
+• **Spanje erkende de Republiek der Zeven Verenigde Nederlanden als soevereine staat (onafhankelijk land)** 🇳🇱
+• De Nederlandse Opstand was **VOORBIJ**
+• Nederland was **VRIJ!**
+
+**Gevolgen van de Vrede:**
+• Nederland werd een **onafhankelijke republiek** - niet meer onder Spaans gezag
+• Nederland werd een **wereldhandelsmacht**
+• De **Gouden Eeuw** bloeide volledig op na 1648
+• **Wetenschap, kunsten, architectuur** floreeerden
+• **Nederlands** werd taal van cultuur, handel en wetenschap
+• Nederlandse kunstenaars als Rembrandt en Vermeer werden wereldberoemd
+
+**De Kleine Tegen de Grote:**
+De kleine, opstandige gewesten aan de Noordzee hadden tegen de **grootste supermacht van Europa** (Spanje) gevochten... **en GEWONNEN!** 🎆
+
+Dit was ongekend! Een klein land won zijn vrijheid van de superrmacht!
+
+✨ **Wist je dat?** Dit is het einde van de Nederlandse Opstand en het begin van Nederland als we het kennen!
+
+**Vaardigheden: De Opstand Oorzaken & Gevolgen Samenvattend**
+- **Religieus**: Reformatie → protestanten vervolgd → opstand
+- **Politiek**: Centralisatie → lokale macht weggenomen → verzet
+- **Economisch**: Tiende Penning → armoede en woede → opstand
+- **Sociaal**: Alva's tirannie → alle groepen tegen elkaar → samenwerking tegen Spanje
+
+Alles hield samen!`
+                    }
+                ]
+            }
+        };
+
+        const QUESTIONS = {
+            1: [
+                { type: "multiple_choice", question: "Wie schreef in 1517 zijn kritische 95 stellingen tegen de kerk?", options: ["Paus Leo X", "Maarten Luther", "Johannes Calvijn", "Karel V"], correct: 1, explanation: "Maarten Luther schreef de 95 stellingen en spijkerde ze aan de kerkedeur van Wittenberg." },
+                { type: "true_false", question: "Aflaten waren documenten waarmee mensen zonde konden 'kopen'.", correct: true, explanation: "Juist! Aflaten waren iets verschrikkelijks - mensen betaalden geld voor vergeving van zonden." },
+                { type: "multiple_choice", question: "Wat was NIET een kritiekpunt van Luther op de kerk?", options: ["Geestelijken leefden vol rijkdom", "De paus had eigen regels die niet in de Bijbel stonden", "Kerken hadden te grote ramen", "Ketters werden gemarteld"], correct: 2, explanation: "Te grote ramen was geen kritiekpunt. Luther kritiseerde rijkdom, paapse macht en kettervervolgingen." },
+                { type: "fill_blank", question: "Luther vertaalde het ___ Testament naar het Duits.", answer: "Nieuwe", keywords: ["Nieuwe", "Testament"], explanation: "Luther vertaalde het Nieuwe Testament zodat Duitsers zelf de Bijbel konden lezen." },
+                { type: "open", question: "Leg uit waarom de paus en bisschoppen kritiek kregen van mensen zoals Luther.", keywords: ["rijkdom", "luxe", "aflaten", "geld", "zonde", "corruptie"], explanation: "Ze leefden vol rijkdom en luxe, verkochten aflaten voor geld, en handelden niet naar het evangelie." },
+                { type: "true_false", question: "De Godsdienstvrede van Augsburg stelde dat iedereen hetzelfde geloof moest hebben.", correct: false, explanation: "Onwaar. De afspraak was: 'Wiens gebiedsrecht, diens geloof'." },
+                { type: "multiple_choice", question: "In welk jaar was de Godsdienstvrede van Augsburg?", options: ["1517", "1520", "1555", "1566"], correct: 2, explanation: "1555 was het jaar dat Karel V de Godsdienstvrede sloot." },
+                { type: "fill_blank", question: "De Sint-___ in Rome werd betaald met geld van aflaten.", answer: "Pietersbasiliek", keywords: ["Pieterse", "basiliek", "basilica"], explanation: "De pracht Sint-Pietersbasiliek werd grotendeels gefinancierd door aflatenverkoop." },
+                { type: "matching", question: "Match de begrippen met hun uitleg:", items: [{ left: "Aflaat", right: "Dokument voor kwijtschelding van zonden" }, { left: "Ketter", right: "Iemand met ander geloof" }, { left: "Reformatie", right: "Beweging om de kerk te hervormen" }, { left: "Protestanten", right: "Mensen die tegen de paus protesteerden" }] },
+                { type: "multiple_choice", question: "Hoeveel sacramenten bleven in de Protestantse kerk over?", options: ["Twee: doop en avondmaal", "Drie", "Vijf", "Zeven"], correct: 0, explanation: "De Protestanten hielden alleen doop en avondmaal - twee van de zeven." },
+                { type: "open", question: "Waarom verbrandde Luther de pauselijke bul in het openbaar?", keywords: ["protesteren", "verzet", "weigeren", "kritiek"], explanation: "Luther wilde publiekelijk laten zien dat hij zich niet zou buigen voor de pauselijke dreiging." },
+                { type: "true_false", question: "Luther wilde een kerk zonder paus en zonder rijkdommen.", correct: true, explanation: "Juist! Luther wilde een kerk die zich weer aan de Bijbel hield." },
+                { type: "multiple_choice", question: "In welk land werd Luther beschermd door een vorst?", options: ["Nederland", "Frankrijk", "Duitsland", "Engeland"], correct: 2, explanation: "Frederik de Wijze, een Duitse vorst, beschermde Luther." },
+                { type: "fill_blank", question: "Predikanten in de Protestantse kerk moesten ___ geschoold zijn.", answer: "theologisch", keywords: ["theologisch", "opgeleid"], explanation: "Predikanten dienden goed onderleid te zijn in de theologie." },
+                { type: "true_false", question: "Johannes Calvijn was een Fransman die geïnspireerd door Luther was.", correct: true, explanation: "Juist! Calvijn was Fransman en bouwde op Luthers ideeën voort." },
+                { type: "timeline", question: "Zet deze gebeurtenissen in de juiste chronologische volgorde:", items: ["Luther schrijft 95 stellingen (1517)", "Godsdienstvrede van Augsburg (1555)", "Luther verbrandde de pauselijke bul (1520)", "Luther wordt in de ban gedaan (1521)"], correct: [0, 2, 3, 1] },
+                { type: "open", question: "Verklaar hoe de drukpers de verspreiding van Luthers ideeën hielp.", keywords: ["drukpers", "boeken", "pamfletten", "snel", "verspreid"], explanation: "Met de drukpers konden boeken en pamfletten goedkoop en snel verspreid worden." },
+                { type: "multiple_choice", question: "Welke Keizer veroordeelde Luther vogelvrij?", options: ["Paus Leo X", "Karel V", "Frederik de Wijze", "Filips II"], correct: 1, explanation: "Keizer Karel V veroordeelde Luther vogelvrij op de Rijksdag van Worms." },
+                { type: "true_false", question: "Het geld van aflaten ging naar het helpen van arme mensen.", correct: false, explanation: "Het geld ging naar de Sint-Pietersbasiliek in Rome." },
+                { type: "matching", question: "Match personen met hun rol:", items: [{ left: "Maarten Luther", right: "Kritiseerde aflaten en de paus" }, { left: "Paus Leo X", right: "Stuurde pauselijke bul" }, { left: "Frederik de Wijze", right: "Beschermde Luther" }, { left: "Karel V", right: "Veroordeelde Luther vogelvrij" }] },
+                { type: "fill_blank", question: "Luther zei dat alleen ___ geloof kon zonden vergeving brengen.", answer: "innerlijk", keywords: ["innerlijk", "geloof"], explanation: "Luther betoogt dat innerlijk geloof en vertrouwen belangrijker zijn dan aflaten." },
+                { type: "open", question: "Waardoor werd de Protestantse Kerk anders dan de Rooms-Katholieke Kerk?", keywords: ["geen paus", "twee sacramenten", "bijbel", "theologisch", "eenvoud"], explanation: "Geen paus, eenvoudiger, twee sacramenten, iedereen kon Bijbel lezen, theologisch geschoolde predikanten." },
+                { type: "multiple_choice", question: "Welke taal vertaalde Luther voor gewone mensen?", options: ["Frans", "Nederlands", "Duits", "Spaans"], correct: 2, explanation: "Luther vertaalde de Bijbel naar het Duits zodat Duitsers het konden begrijpen." },
+                { type: "true_false", question: "De Reformatie leidde tot meer religieuse tolerantie in Europa.", correct: true, explanation: "Ja, op den duur leidde het tot verdragen zoals Augsburg." },
+                { type: "matching", question: "Match de jaren met de gebeurtenissen:", items: [{ left: "1517", right: "Luther schreef 95 stellingen" }, { left: "1520", right: "Luther verbrandde pauselijke bul" }, { left: "1555", right: "Godsdienstvrede van Augsburg" }, { left: "1521", right: "Luther in de ban gedaan" }] },
+                { type: "fill_blank", question: "De bul die Luther verbrandde was van paus ___.", answer: "Leo", keywords: ["Leo", "Leo X"], explanation: "Paus Leo X stuurde de pauselijke bul waartegen Luther protesteerde." },
+                { type: "open", question: "Waarom waren de Bloedplakkaten juist onwerkzaam in het stoppen van de Reformatie?", keywords: ["vervolging", "sympathie", "verzet", "meer", "onrechtvaardigheid"], explanation: "Hoe harder vervolgd, hoe meer mensen sympathiseerden met protestanten en hoe meer ze zich verzetten." },
+                { type: "multiple_choice", question: "Wat was het belangrijk verschil tussen Lutheranen en Calvinisten?", options: ["Lutheranen geloofden in God, Calvinisten niet", "Calvinisten waren voortdurend rijker", "Calvinisten nadruk op soberheid en voorbeschikking", "Geen verschil"], correct: 2, explanation: "Calvijn benadrukte soberheid en voorbeschikking meer dan Luther." },
+                { type: "true_false", question: "Luther stierf in ballingschap in Nederland.", correct: false, explanation: "Luther stierf in Duitsland in 1546 en werd niet vervolgd." },
+                { type: "timeline", question: "Plaats in volgorde: geboorte Luther, verbrandde bul, Augsburg verdrag:", items: ["Maarten Luther geboren (1483)", "Luther verbrandde bul (1520)", "Godsdienstvrede Augsburg (1555)"], correct: [0, 1, 2] }
+            ],
+            2: [
+                { type: "multiple_choice", question: "In welk jaar werd Karel V landsheer van de Nederlandse gewesten?", options: ["1500", "1506", "1515", "1525"], correct: 2, explanation: "Karel V werd landsheer in 1515 na dood van zijn vader." },
+                { type: "true_false", question: "Karel V sprak vloeiend Nederlands en Frans.", correct: false, explanation: "Karel was in Spanje geboren en sprak vooral Spaans." },
+                { type: "fill_blank", question: "Margaretha van ___ was de landvoogdes van de Nederlanden.", answer: "Oostenrijk", keywords: ["Oostenrijk", "Margaret"], explanation: "Margaretha van Oostenrijk regeerde als landvoogdes." },
+                { type: "multiple_choice", question: "Welke drie Collaterale Raden richtte Karel V op?", options: ["Raad van Staat, Inquisitie, Raad Financiën", "Raad van Staat, Geheime Raad, Raad van Financiën", "Raad Oorlog, Handel, Religie", "Alleen één raad"], correct: 1, explanation: "De drie waren: Staat, Geheim, Financiën." },
+                { type: "open", question: "Beschrijf het imperium van Karel V met minimaal drie gebieden.", keywords: ["Spanje", "Nederlands", "Amerika", "Duitse Rijk", "groot"], explanation: "Karel regeerde Spanje, Nederlanden, Duitse Rijk, Amerikaanse koloniën." },
+                { type: "true_false", question: "De Centralisatiepolitiek gaf meer macht aan de lokale gewesten.", correct: false, explanation: "Centralisatie gaf meer macht aan de centrale regering, niet aan gewesten." },
+                { type: "multiple_choice", question: "Waarom had Karel V zoveel geld nodig?", options: ["Voor paleizen", "Voor oorlogen tegen Frankrijk en Ottomanen", "Voor aflaten", "Voor pelgrimages"], correct: 1, explanation: "Dure oorlogen kostten veel geld." },
+                { type: "matching", question: "Match de titels van Karel V:", items: [{ left: "Koning", right: "Van Spanje" }, { left: "Landsheer", right: "Van de Nederlanden" }, { left: "Keizer", right: "Van het Duitse Rijk" }, { left: "Heerser", right: "Van koloniën in Amerika" }] },
+                { type: "fill_blank", question: "De centralisatiepolitiek betekende dat de centrale regering ____ macht kreeg.", answer: "meer", keywords: ["meer", "centraal", "power"], explanation: "Centralisatie betekent meer macht voor het centrum." },
+                { type: "open", question: "Waarom waren Nederlanders ontevreden met Karels beleid?", keywords: ["macht", "onafhankelijkheid", "belasting", "vrijheid", "zeggenschap"], explanation: "Ze verloren macht, betaalden meer, en alles werd door Spanje bepaald." },
+                { type: "multiple_choice", question: "Wat was gevolg van Karels centralisatiepolitiek in Nederland?", options: ["Meer welvaart", "Meer onvrede en verzet", "Meer handelsrechten", "Meer autonomie"], correct: 1, explanation: "Centralisatie leidde tot meer onvrede." },
+                { type: "fill_blank", question: "De ___ van 1550 waren strenge wetten tegen protestanten.", answer: "Bloedplakkaten", keywords: ["Bloedplakkaten", "bloed"], explanation: "Bloedplakkaten waren vervolgingswetten." },
+                { type: "true_false", question: "De Inquisitie was vriendelijk naar protestanten.", correct: false, explanation: "De Inquisitie verfolgde protestanten streng." },
+                { type: "multiple_choice", question: "Wat gebeurde er met ketters volgens de Bloedplakkaten?", options: ["Verbannen", "Gemarteld en levend verbrand", "Geld betalen", "Mochten vluchten"], correct: 1, explanation: "Ketters werden gemarteld en levend verbrand." },
+                { type: "matching", question: "Match begrippen met definities:", items: [{ left: "Ketters", right: "Protestanten die de paus niet erkenden" }, { left: "Bloedplakkaten", right: "Wetten tegen protestanten" }, { left: "Inquisitie", right: "Rechtbank die ketters vervolgde" }, { left: "Centralisatie", right: "Meer macht voor het centrum" }] },
+                { type: "timeline", question: "Zet in chronologische volgorde:", items: ["Karel V geboren (1500)", "Filips de Schone dood (1506)", "Karel landsheer Nederlanden (1515)", "Bloedplakkaten (1550)"], correct: [0, 1, 2, 3] },
+                { type: "open", question: "Hoe verspreidden protestanten hun ideeën ondanks vervolging?", keywords: ["boeken", "prediking", "pamfletten", "mondelinge", "geheim"], explanation: "Via boeken, pamfletten, geheime preken en mondelinge verspreiding." },
+                { type: "fill_blank", question: "In ___ trad Karel V af en droeg macht over aan zijn zoon Filips II.", answer: "1555", keywords: ["1555", "afstand"], explanation: "Karel V trad in 1555 af." },
+                { type: "true_false", question: "Margaretha van Oostenrijk was sterker dan Filips II zou zijn.", correct: true, explanation: "Margaretha was voorzichtiger; Filips II was veel strenger." },
+                { type: "matching", question: "Match personen met hun rol:", items: [{ left: "Karel V", right: "Grote keizer en landsheer" }, { left: "Filips de Schone", right: "Vader van Karel V" }, { left: "Margaretha van Oostenrijk", right: "Landvoogdes voor Karel" }, { left: "Paus Leo X", right: "Paus die aflaten verkocht" }] },
+                { type: "multiple_choice", question: "Welk gezegde beschreef Karels groot imperium?", options: ["Klein maar mighty", "Het Rijk waar de zon nooit onderging", "Spanje rules de wereld", "Amsterdam is het hart"], correct: 1, explanation: "Dit gezegde beschreef hoe groot het imperium was." },
+                { type: "open", question: "Verklaar waarom Karel V oorlogen voerde en hoe dit Nederlanders raakte.", keywords: ["geld", "belasting", "Frankrijk", "Ottomanen", "armoede"], explanation: "Karels oorlogen kosten veel; Nederlanders betaalden hoge belastingen ervoor." },
+                { type: "fill_blank", question: "De ___ Raad hield zich bezig met financiën.", answer: "Financiën", keywords: ["Financiën", "geld"], explanation: "De Raad van Financiën beheerde geld." },
+                { type: "true_false", question: "Johannes Calvijn was volkomen tegen Maarten Luthers ideeën.", correct: false, explanation: "Calvijn was geïnspireerd door Luther maar voegde eigen ideeën toe." },
+                { type: "multiple_choice", question: "Wat benadrukte Calvijn vooral?", options: ["Rijkdom is goed", "Soberheid en voorbeschikking", "Paus is goed", "Geen verandering nodig"], correct: 1, explanation: "Calvijn benadrukte soberheid en hard werken." },
+                { type: "timeline", question: "Plaats deze in orde:", items: ["Karel V landsheer (1515)", "Bloedplakkaten (1550)", "Godsdienstvrede (1555)", "Karel treedt af (1555)"], correct: [0, 2, 3, 1] },
+                { type: "matching", question: "Match jaren met grote gebeurtenissen:", items: [{ left: "1517", right: "Luthers 95 stellingen" }, { left: "1550", right: "Bloedplakkaten" }, { left: "1555", right: "Godsdienstvrede en Karels afstand" }, { left: "1566", right: "Beeldenstorm" }] },
+                { type: "open", question: "Waarom leidde vervolging van protestanten niet tot het stoppen ervan?", keywords: ["sympathie", "verzet", "onrechtvaardig", "meer", "geheim"], explanation: "Vervolging creëerde sympathie voor protestanten en ondergrondse bewegingen." },
+                { type: "fill_blank", question: "De ___ bepaalde in 1555 dat elke vorst zelf mag kiezen welke religie.", answer: "Godsdienstvrede", keywords: ["Godsdienstvrede", "Augsburg"], explanation: "De Godsdienstvrede van Augsburg bepaalde dit." }
+            ],
+            3: [
+                { type: "multiple_choice", question: "Wie was de zoon van Karel V die de Nederlanden erfde?", options: ["Willem van Oranje", "Filips II", "Maurice", "Frederik"], correct: 1, explanation: "Filips II erfde de Nederlanden van Karel V." },
+                { type: "true_false", question: "Filips II sprak Nederlands en Frans beter dan Spaans.", correct: false, explanation: "Filips sprak vooral Spaans." },
+                { type: "fill_blank", question: "Margaretha van ___ was landvoogdes onder Filips II.", answer: "Parma", keywords: ["Parma", "Margaret"], explanation: "Margaretha van Parma was halfzus van Filips II." },
+                { type: "open", question: "Wat vroegen de edelen in het Smeekschrift van 1566?", keywords: ["kettervervolgingen", "stoppen", "tolerantie", "vrede"], explanation: "Ze vroegen om stopzetting van vervolgingen van protestanten." },
+                { type: "multiple_choice", question: "Wanneer vond de Beeldenstorm plaats?", options: ["1566", "1568", "1572", "1579"], correct: 0, explanation: "De Beeldenstorm was op 10 augustus 1566." },
+                { type: "true_false", question: "De Beeldenstorm was alleen in Amsterdam.", correct: false, explanation: "Het vond overal in het westen plaats." },
+                { type: "matching", question: "Match termen met betekenis:", items: [{ left: "Hagepreken", right: "Verboden preken buiten de stad" }, { left: "Beeldenstorm", right: "Vernietiging van kerken en beelden" }, { left: "Watergeuzen", right: "Zeegeuzen die tegen Spanje vochten" }, { left: "Geuzen", right: "Gevluchte edelen" }] },
+                { type: "fill_blank", question: "De Hertog van Alva was bekend als de ___ Hertog.", answer: "IJzeren", keywords: ["IJzeren", "hard"], explanation: "Alva stond bekend om zijn hardheid." },
+                { type: "open", question: "Wat waren de drie missies van de Hertog van Alva in Nederland?", keywords: ["beeldenstormers", "straffen", "katholicisme", "centralisatie", "bestuur"], explanation: "Straffen beeldenstormers, katholicisme opleggen, centraal bestuur instellen." },
+                { type: "multiple_choice", question: "Wat was de Tiende Penning?", options: ["Munt", "10% belasting op alles", "Kerk cijfers", "Vredesverdrag"], correct: 1, explanation: "10% belasting op alle producten en winsten." },
+                { type: "fill_blank", question: "De ___ van Beroerten werd ook 'Bloedraad' genoemd.", answer: "Raad", keywords: ["Raad", "Beroerten"], explanation: "Deze raad velde veel doodvonnissen." },
+                { type: "timeline", question: "Zet chronologisch: Beeldenstorm, Alva's komst, Heiligerlee, Den Briel:", items: ["Beeldenstorm (1566)", "Alva's komst (1567)", "Slag Heiligerlee (1568)", "Den Briel (1572)"], correct: [0, 1, 2, 3] },
+                { type: "true_false", question: "Willem van Oranje verzette zich tegen de koning zelf.", correct: false, explanation: "Hij verzette zich tegen de regering van Alva, niet tegen de koning." },
+                { type: "matching", question: "Match gevechten met beschrijvingen:", items: [{ left: "Heiligerlee", right: "Begin Nederlandse Opstand" }, { left: "Den Briel", right: "Watergeuzen nemen havenstad in" }, { left: "Leiden", right: "Beleg en bevrijding" }, { left: "Utrecht", right: "Was een provincie, niet gevecht" }] },
+                { type: "open", question: "Hoe werd Leiden bevrijding tijdens het beleg?", keywords: ["dijken", "doorsteken", "water", "voedsel", "boot"], explanation: "Dijken werden doorgestoken, water liep weg, voedsel kon per boot worden gebracht." },
+                { type: "fill_blank", question: "Het gezegde luidde: 'Op 1 april verloor ___ Den Briel'", answer: "Alva", keywords: ["Alva", "1572"], explanation: "Dit gezegde beschreef de verlies van Den Briel door Alva." },
+                { type: "multiple_choice", question: "Welke Unie accepteerde vrede met Spanje?", options: ["Unie van Utrecht", "Unie van Atrecht", "Unie van Amsterdam", "Unie van Holland"], correct: 1, explanation: "De Unie van Atrecht (Zuid) accepteerde vrede." },
+                { type: "true_false", question: "De Unie van Utrecht was in het zuiden.", correct: false, explanation: "Utrecht was in het noorden; Atrecht in het zuiden." },
+                { type: "fill_blank", question: "Het ___ van Verlatinghe (1581) zei dat Filips II niet meer koning was.", answer: "Plakkaat", keywords: ["Plakkaat", "Verlatinghe"], explanation: "Dit was een unilaterale verklaring van onafhankelijkheid." },
+                { type: "matching", question: "Match Unies met eigenschappen:", items: [{ left: "Unie van Utrecht", right: "Noord, protestants, verder vechten" }, { left: "Unie van Atrecht", right: "Zuid, katholiek, vrede met Spanje" }, { left: "Republiek 1588", right: "Zeven Verenigde Nederlanden" }, { left: "Vrede Münster 1648", right: "Erkent Nederlands onafhankelijkheid" }] },
+                { type: "open", question: "Waarom was het Plakkaat van Verlatinghe (1581) revolutionair?", keywords: ["onafhankelijkheid", "eigen", "vorst", "afzetting", "recht"], explanation: "Het zei dat het volk de vorst kon afzetten als hij onrechtvaardig was." },
+                { type: "true_false", question: "Het Wilhelmus is het huidelingen volkslied van Nederland.", correct: true, explanation: "Juist! Het is nog steeds ons volkslied." },
+                { type: "multiple_choice", question: "Wie schreef het Wilhelmus?", options: ["Filips II", "Willem van Oranje", "Alva", "Margaretha"], correct: 1, explanation: "Willem van Oranje schreef dit volkslied." },
+                { type: "fill_blank", question: "Willem van Oranje werd vermoord op ___ juli 1584.", answer: "10", keywords: ["10", "juli", "1584"], explanation: "Dit was een groot moment in de geschiedenis." },
+                { type: "timeline", question: "Chronologische volgorde: Plakkaat, Wilhelmus, Moord Willem, Republiek:", items: ["Smeekschrift (1566)", "Plakkaat (1581)", "Moord Willem (1584)", "Republiek (1588)"], correct: [0, 1, 2, 3] },
+                { type: "matching", question: "Match personen met hun rol:", items: [{ left: "Willem van Oranje", right: "Leider opstand" }, { left: "Filips II", right: "Koning van Spanje" }, { left: "Hertog van Alva", right: "Generaal met tirannie" }, { left: "Balthasar Gerards", right: "Moordenaar van Willem" }] },
+                { type: "open", question: "Waarom was de Republiek (1588) uniek in Europa?", keywords: ["geen vorst", "geen koning", "republiek", "democratie", "afgevaardigden"], explanation: "Het was een republiek zonder vorst - geen ander Europees land had dit!" },
+                { type: "fill_blank", question: "Het ___ -jarig bestand (1609-1621) gaf Nederland tijd te herstellen.", answer: "Twaalf", keywords: ["Twaalf", "12", "bestand"], explanation: "Dit was een 12-jarige wapenstilstand." },
+                { type: "true_false", question: "De Vrede van Münster (1648) erkende Spanje als soeverein.", correct: false, explanation: "Het erkende NEDERLAND als soeverein, niet Spanje!" },
+                { type: "multiple_choice", question: "In welk jaar eindigde de Tachtigjarige Oorlog?", options: ["1588", "1609", "1621", "1648"], correct: 3, explanation: "De Vrede van Münster in 1648 eindigde 80 jaren oorlog." },
+                { type: "timeline", question: "Zet in volgorde: Twaalf-jarig bestand, Republiek, Vrede Münster:", items: ["Republiek gevormd (1588)", "Twaalf-jarig bestand (1609)", "Vrede Münster (1648)"], correct: [0, 1, 2] }
+            ]
+        };
+
+        function App() {
+            const [screen, setScreen] = useState("welcome");
+            const [playerName, setPlayerName] = useState("");
+            const [stats, setStats] = useState({
+                xp: 0, level: 0, streak: 0, maxStreak: 0,
+                sectionProgress: { 1: 0, 2: 0, 3: 0 },
+                answered: { 1: 0, 2: 0, 3: 0 },
+                correct: { 1: 0, 2: 0, 3: 0 }
+            });
+            const [currentSection, setCurrentSection] = useState(1);
+            const [testResults, setTestResults] = useState(null);
+
+            useEffect(() => {
+                const saved = localStorage.getItem("gameState");
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    setPlayerName(data.playerName);
+                    setStats(data.stats);
+                }
+            }, []);
+
+            useEffect(() => {
+                if (playerName) {
+                    localStorage.setItem("gameState", JSON.stringify({ playerName, stats }));
+                }
+            }, [playerName, stats]);
+
+            const getLevelName = () => {
+                const levels = ["Beginner", "Leerling", "Student", "Kenner", "Expert", "Meester", "Geschiedenis Topper"];
+                return levels[stats.level] || "Beginner";
+            };
+
+            const handleStartGame = (name) => {
+                if (name.trim()) {
+                    setPlayerName(name);
+                    setScreen("dashboard");
+                }
+            };
+
+            const showXPPopup = (amount) => {
+                const popup = document.createElement("div");
+                popup.className = "xp-popup";
+                popup.textContent = `+${amount} XP`;
+                document.body.appendChild(popup);
+                setTimeout(() => popup.remove(), 1000);
+            };
+
+            const handleGainXP = (amount) => {
+                setStats(s => ({ ...s, xp: s.xp + amount }));
+                showXPPopup(amount);
+            };
+
+            const handleUpdateProgress = (sectionId, correct, total) => {
+                const percentage = (correct / total) * 100;
+                setStats(s => ({
+                    ...s,
+                    sectionProgress: { ...s.sectionProgress, [sectionId]: Math.max(s.sectionProgress[sectionId], percentage) },
+                    answered: { ...s.answered, [sectionId]: s.answered[sectionId] + total },
+                    correct: { ...s.correct, [sectionId]: s.correct[sectionId] + correct }
+                }));
+            };
+
+            useEffect(() => {
+                let level = 0;
+                if (stats.xp >= 5000) level = 6;
+                else if (stats.xp >= 2000) level = 5;
+                else if (stats.xp >= 1000) level = 4;
+                else if (stats.xp >= 600) level = 3;
+                else if (stats.xp >= 300) level = 2;
+                else if (stats.xp >= 100) level = 1;
+                else level = 0;
+                setStats(s => ({ ...s, level }));
+            }, [stats.xp]);
+
+            if (screen === "welcome") return <WelcomeScreen onStart={handleStartGame} />;
+            if (screen === "dashboard") return <Dashboard playerName={playerName} stats={stats} levelName={getLevelName()} onSelectSection={(id) => { setCurrentSection(id); setScreen("theory"); }} onTest={() => setScreen("test")} onLogout={() => { setScreen("welcome"); setPlayerName(""); }} />;
+            if (screen === "theory") return <TheoryView section={SECTIONS.find(s => s.id === currentSection)} content={THEORY_CONTENT[currentSection]} onBack={() => setScreen("dashboard")} onToPractice={() => setScreen("practice")} />;
+            if (screen === "practice") return <PracticeView section={SECTIONS.find(s => s.id === currentSection)} questions={QUESTIONS[currentSection]} onBack={() => setScreen("dashboard")} onGainXP={handleGainXP} stats={stats} onUpdateProgress={handleUpdateProgress} />;
+            if (screen === "test") {
+                const allUnlocked = stats.sectionProgress[1] >= 90 && stats.sectionProgress[2] >= 90 && stats.sectionProgress[3] >= 90;
+                if (!allUnlocked) {
+                    return (
+                        <div className="app">
+                            <header><h1>Test Modus</h1></header>
+                            <div className="content">
+                                <div style={{background: 'white', padding: '40px', borderRadius: '16px', marginTop: '40px', textAlign: 'center'}}>
+                                    <h2>❌ Test nog niet beschikbaar</h2>
+                                    <p>Je moet alle 3 secties minimaal 90% hebben.</p>
+                                    <p style={{marginTop: '20px'}}>Sectie 1: {stats.sectionProgress[1].toFixed(0)}% | Sectie 2: {stats.sectionProgress[2].toFixed(0)}% | Sectie 3: {stats.sectionProgress[3].toFixed(0)}%</p>
+                                    <button className="btn btn-primary" onClick={() => setScreen("dashboard")} style={{marginTop: '20px'}}>Terug</button>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                }
+                return <TestView allQuestions={[...QUESTIONS[1], ...QUESTIONS[2], ...QUESTIONS[3]]} onBack={() => setScreen("dashboard")} onComplete={(results) => { setTestResults(results); setScreen("results"); }} onGainXP={handleGainXP} stats={stats} />;
+            }
+            if (screen === "results" && testResults) return <ResultsScreen results={testResults} onBackToDashboard={() => { setScreen("dashboard"); setTestResults(null); }} />;
+
+            return null;
+        }
+
+        function WelcomeScreen({ onStart }) {
+            const [name, setName] = useState("");
+            return (
+                <div className="app">
+                    <header><h1>📚 Geschiedenis Meester</h1><p>De Nederlandse Opstand - HAVO 2</p></header>
+                    <div className="content">
+                        <div className="welcome-screen">
+                            <div className="welcome-box">
+                                <h2>Welkom! 👋</h2>
+                                <p>Bereid je voor op je Geschiedenis examen. Leer, oefen en wordt een echte Geschiedenis Meester! 🎓</p>
+                                <input type="text" placeholder="Voer je naam in..." value={name} onChange={(e) => setName(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && onStart(name)} />
+                                <button className="btn btn-primary" onClick={() => onStart(name)} disabled={!name.trim()} style={{width: '100%'}}>Start Leren 🚀</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function Dashboard({ playerName, stats, levelName, onSelectSection, onTest, onLogout }) {
+            const testUnlocked = stats.sectionProgress[1] >= 90 && stats.sectionProgress[2] >= 90 && stats.sectionProgress[3] >= 90;
+            return (
+                <div className="app">
+                    <header><h1>📚 Geschiedenis Meester</h1><p>Welkom {playerName}! | {levelName} | {stats.xp} XP</p></header>
+                    <div className="content">
+                        <div className="dashboard">
+                            <div className="stat-card"><div style={{fontSize: '32px'}}>⭐</div><div className="stat-value">{stats.xp}</div><div className="stat-label">Totale XP</div></div>
+                            <div className="stat-card"><div style={{fontSize: '32px'}}>🏆</div><div className="stat-value">{stats.level}</div><div className="stat-label">{levelName}</div></div>
+                            <div className="stat-card"><div style={{fontSize: '32px'}}>🔥</div><div className="stat-value">{stats.streak}</div><div className="stat-label">Huideig Streak</div></div>
+                        </div>
+                        <h2 style={{marginTop: '40px', marginBottom: '20px'}}>Sectie Overzicht</h2>
+                        <div className="sections-grid">
+                            {SECTIONS.map(section => {
+                                const progress = stats.sectionProgress[section.id];
+                                const answered = stats.answered[section.id];
+                                const correct = stats.correct[section.id];
+                                return (
+                                    <div key={section.id} className="section-card">
+                                        <div className="section-header" style={{background: section.color}}>{section.emoji} {section.title}</div>
+                                        <div className="section-content">
+                                            <p>{section.reference}</p>
+                                            <div style={{textAlign: 'center', margin: '15px 0'}}>
+                                                <div className="donut-chart" style={{background: `conic-gradient(${section.color} 0% ${progress}%, #e2e8f0 ${progress}% 100%)`}}>
+                                                    <div style={{textAlign: 'center'}}><div style={{fontSize: '20px', fontWeight: 'bold'}}>{progress.toFixed(0)}%</div></div>
+                                                </div>
+                                            </div>
+                                            <p style={{fontSize: '12px', color: '#666'}}>{correct} van {answered} correct</p>
+                                            <div className="buttons-group">
+                                                <button className="btn btn-secondary" onClick={() => onSelectSection(section.id)} style={{flex: 1}}>Theorie</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        <div style={{marginTop: '40px', textAlign: 'center'}}>
+                            <button className={`btn ${testUnlocked ? 'btn-primary' : 'btn-ghost'}`} onClick={onTest} disabled={!testUnlocked} style={{marginRight: '10px', padding: '15px 30px', fontSize: '16px'}}>
+                                {testUnlocked ? '✅ Test Modus (30 min) 🎯' : '❌ Test (noch niet ontgrendeld)'}
+                            </button>
+                            <button className="btn btn-ghost" onClick={onLogout} style={{padding: '15px 30px'}}>Afmelden</button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function TheoryView({ section, content, onBack, onToPractice }) {
+            if (!content) return null;
+            return (
+                <div className="app">
+                    <header><h1>{section.emoji} {section.title}</h1><p>{section.reference}</p></header>
+                    <div className="content">
+                        <div className="theory-view">
+                            <h2>{section.title}</h2>
+                            {content.sections.map((sec, idx) => (
+                                <div key={idx}>
+                                    <h3>{sec.title}</h3>
+                                    <div style={{whiteSpace: 'pre-wrap', lineHeight: '1.8', color: '#475569'}}>{sec.content}</div>
+                                </div>
+                            ))}
+                            <div className="info-box skill">
+                                <strong>📚 Vaardigheden: Oorzaken & Gevolgen</strong>
+                                <p style={{marginTop: '10px', fontSize: '14px'}}>Om goed geschiedenis te studeren, leer je:</p>
+                                <ul style={{marginLeft: '20px', marginTop: '8px', fontSize: '14px'}}>
+                                    <li><strong>Directe gevolgen</strong>: wat onmiddellijk gebeurde</li>
+                                    <li><strong>Indirecte gevolgen</strong>: wat later gebeurde door iets</li>
+                                    <li><strong>Bedoelde gevolgen</strong>: wat iemand wilde bereiken</li>
+                                    <li><strong>Onbedoelde gevolgen</strong>: wat onverwacht gebeurde</li>
+                                    <li><strong>Soorten</strong>: religieus, politiek, economisch, sociaal</li>
+                                </ul>
+                            </div>
+                            <div style={{marginTop: '40px', display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap'}}>
+                                <button className="btn btn-ghost" onClick={onBack}>← Terug</button>
+                                <button className="btn btn-primary" onClick={onToPractice}>Oefenen →</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function shuffleArray(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+            return a;
+        }
+
+        function PracticeView({ section, questions, onBack, onGainXP, stats, onUpdateProgress }) {
+            const [currentQuestion, setCurrentQuestion] = useState(0);
+            const [answers, setAnswers] = useState({});
+            const [matchingPairs, setMatchingPairs] = useState({});
+            const [matchingSelections, setMatchingSelections] = useState({ left: null, right: null });
+            const [showFeedback, setShowFeedback] = useState(false);
+            const [correctCount, setCorrectCount] = useState(0);
+            const [timelineOrder, setTimelineOrder] = useState([]);
+            const [isLastCorrect, setIsLastCorrect] = useState(null);
+            const [streak, setStreak] = useState(0);
+            const [shuffledRightItems, setShuffledRightItems] = useState([]);
+
+            const question = questions[currentQuestion];
+
+            // Shuffle right items for matching questions whenever question changes
+            useEffect(() => {
+                if (question && question.type === 'matching') {
+                    const rightItems = question.items.map((item, i) => ({ text: item.right, originalIndex: i }));
+                    setShuffledRightItems(shuffleArray(rightItems));
+                }
+            }, [currentQuestion]);
+
+            const normalizeText = (text) => {
+                return text.toLowerCase()
+                    .replace(/é|è|ê|ë/g, 'e')
+                    .replace(/à|á|â|ä/g, 'a')
+                    .replace(/ï|î|í|ì/g, 'i')
+                    .replace(/ö|ô|ó|ò/g, 'o')
+                    .replace(/ü|û|ú|ù/g, 'u')
+                    .trim();
+            };
+
+            const matchKeyword = (text, keyword) => {
+                const normalized = normalizeText(text);
+                const normalizedKw = normalizeText(keyword);
+                return normalized.includes(normalizedKw) || normalizedKw.includes(normalized);
+            };
+
+            const evaluateOpenQuestion = (userAnswer, keywords) => {
+                if (!keywords || keywords.length === 0) return userAnswer.trim().length > 5;
+                
+                const normalizedAnswer = normalizeText(userAnswer);
+                let matchCount = 0;
+                
+                for (let kw of keywords) {
+                    if (matchKeyword(userAnswer, kw)) {
+                        matchCount++;
+                    }
+                }
+                
+                return matchCount >= Math.max(2, Math.ceil(keywords.length * 0.3));
+            };
+
+            const handleAnswer = (answer) => {
+                let isCorrect = false;
+
+                if (question.type === 'multiple_choice') {
+                    isCorrect = answer === question.correct;
+                } else if (question.type === 'true_false') {
+                    isCorrect = (answer === 0) === question.correct;
+                } else if (question.type === 'fill_blank') {
+                    const userText = answer.trim();
+                    isCorrect = question.keywords.some(kw => matchKeyword(userText, kw));
+                } else if (question.type === 'open') {
+                    isCorrect = evaluateOpenQuestion(answer, question.keywords);
+                }
+
+                setAnswers(prev => ({ ...prev, [currentQuestion]: answer }));
+                setIsLastCorrect(isCorrect);
+                setShowFeedback(true);
+
+                if (isCorrect) {
+                    setCorrectCount(c => c + 1);
+                    setStreak(s => s + 1);
+                    handleGainXP(10);
+                    confetti({ particleCount: 100, spread: 70 });
+                } else {
+                    setStreak(0);
+                    handleGainXP(2);
+                }
+            };
+
+            const handleTimeline = (itemIndex) => {
+                setTimelineOrder(prev => [...prev, itemIndex]);
+            };
+
+            const checkTimelineCorrect = () => {
+                const expectedOrder = question.items.map((_, i) => i).sort((a, b) => question.correct[a] - question.correct[b]);
+                return JSON.stringify(timelineOrder) === JSON.stringify(expectedOrder);
+            };
+
+            const submitTimelineOrder = () => {
+                const isCorrect = checkTimelineCorrect();
+                setIsLastCorrect(isCorrect);
+                setShowFeedback(true);
+
+                if (isCorrect) {
+                    setCorrectCount(c => c + 1);
+                    setStreak(s => s + 1);
+                    handleGainXP(10);
+                    confetti({ particleCount: 100, spread: 70 });
+                } else {
+                    setStreak(0);
+                    handleGainXP(2);
+                }
+            };
+
+            const handleMatchingClick = (side, index) => {
+                if (side === 'left') {
+                    setMatchingSelections({ left: index, right: null });
+                } else {
+                    if (matchingSelections.left === null) return;
+                    const pairKey = `${matchingSelections.left}-${index}`;
+                    setMatchingPairs(prev => ({ ...prev, [pairKey]: true }));
+                    setMatchingSelections({ left: null, right: null });
+                }
+            };
+
+            const checkMatchingCorrect = () => {
+                const correctPairs = question.items.length;
+                if (Object.keys(matchingPairs).length !== correctPairs) return false;
+
+                for (const key of Object.keys(matchingPairs)) {
+                    const [leftIdx, shuffledRightIdx] = key.split('-').map(Number);
+                    const originalRightIdx = shuffledRightItems[shuffledRightIdx]?.originalIndex;
+                    if (leftIdx !== originalRightIdx) return false;
+                }
+                return true;
+            };
+
+            const submitMatching = () => {
+                if (Object.keys(matchingPairs).length !== question.items.length) {
+                    alert('Koppel alstublieft alle paren voordat je verzamelt!');
+                    return;
+                }
+
+                const isCorrect = checkMatchingCorrect();
+                setIsLastCorrect(isCorrect);
+                setShowFeedback(true);
+
+                if (isCorrect) {
+                    setCorrectCount(c => c + 1);
+                    setStreak(s => s + 1);
+                    handleGainXP(10);
+                    confetti({ particleCount: 100, spread: 70 });
+                } else {
+                    setStreak(0);
+                    handleGainXP(2);
+                }
+            };
+
+            const handleGainXP = (amount) => {
+                onGainXP(amount);
+            };
+
+            const handleNext = () => {
+                if (currentQuestion < questions.length - 1) {
+                    setCurrentQuestion(c => c + 1);
+                    setShowFeedback(false);
+                    setTimelineOrder([]);
+                    setMatchingPairs({});
+                    setMatchingSelections({ left: null, right: null });
+                    setIsLastCorrect(null);
+                } else {
+                    onUpdateProgress(section, correctCount, questions.length);
+                    onBack();
+                }
+            };
+
+            const handleCheck = (e) => {
+                if (question.type === 'fill_blank') {
+                    const input = e.target.closest('.question-card').querySelector('input');
+                    handleAnswer(input.value);
+                }
+            };
+
+            const streakBadge = streak >= 3 ? `🔥 ${streak}x Streak!` : '';
+
+            return (
+                <div className="practice-view">
+                    <button className="btn btn-secondary" onClick={onBack} style={{marginBottom: '20px'}}>← Terug</button>
+                    {streakBadge && <div style={{textAlign: 'center', color: '#f97316', fontWeight: 'bold', marginBottom: '10px'}}>{streakBadge}</div>}
+                    <div className="question-card">
+                        <div className="question-header">
+                            <span className="question-number">Vraag {currentQuestion + 1} van {questions.length}</span>
+                            {isLastCorrect !== null && (
+                                <span style={{color: isLastCorrect ? '#10b981' : '#ef4444', fontWeight: 'bold'}}>
+                                    {isLastCorrect ? '✓ Correct!' : '✗ Incorrect'}
+                                </span>
+                            )}
+                        </div>
+                        <p className="question-text">{question.question}</p>
+
+                        {question.type === 'multiple_choice' && (
+                            <div className="options">
+                                {question.options.map((opt, i) => (
+                                    <button
+                                        key={i}
+                                        className={`option ${answers[currentQuestion] === i ? 'selected' : ''} ${showFeedback ? (i === question.correct ? 'correct' : answers[currentQuestion] === i ? 'incorrect' : '') : ''}`}
+                                        onClick={() => !showFeedback && handleAnswer(i)}
+                                        disabled={showFeedback}
+                                    >
+                                        {opt}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+
+                        {question.type === 'true_false' && (
+                            <div className="options">
+                                {['Waar', 'Onwaar'].map((opt, i) => (
+                                    <button
+                                        key={i}
+                                        className={`option ${answers[currentQuestion] === i ? 'selected' : ''} ${showFeedback ? ((i === 0) === question.correct ? 'correct' : answers[currentQuestion] === i ? 'incorrect' : '') : ''}`}
+                                        onClick={() => !showFeedback && handleAnswer(i)}
+                                        disabled={showFeedback}
+                                    >
+                                        {opt}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+
+                        {question.type === 'fill_blank' && (
+                            <div>
+                                <input
+                                    type="text"
+                                    className="text-input"
+                                    placeholder="Typ het antwoord..."
+                                    disabled={showFeedback}
+                                />
+                                <button
+                                    className="btn btn-primary"
+                                    onClick={handleCheck}
+                                    disabled={showFeedback}
+                                >
+                                    Controleer
+                                </button>
+                            </div>
+                        )}
+
+                        {question.type === 'open' && (
+                            <div>
+                                <textarea
+                                    className="text-input"
+                                    style={{minHeight: '100px', fontFamily: 'inherit', resize: 'vertical'}}
+                                    placeholder="Schrijf je antwoord hier..."
+                                    disabled={showFeedback}
+                                />
+                                <button
+                                    className="btn btn-primary"
+                                    onClick={(e) => {
+                                        const textarea = e.target.closest('.question-card').querySelector('textarea');
+                                        handleAnswer(textarea.value);
+                                    }}
+                                    disabled={showFeedback}
+                                >
+                                    Controleer
+                                </button>
+                            </div>
+                        )}
+
+                        {question.type === 'timeline' && (
+                            <div>
+                                <p style={{marginBottom: '10px', color: '#666'}}>Klik op de items in chronologische volgorde:</p>
+                                {question.items.map((item, i) => (
+                                    <button
+                                        key={i}
+                                        className={`timeline-order-item ${timelineOrder.includes(i) ? 'selected' : ''}`}
+                                        onClick={() => !showFeedback && handleTimeline(i)}
+                                        disabled={showFeedback || timelineOrder.includes(i)}
+                                    >
+                                        <span>{item}</span>
+                                        {timelineOrder.includes(i) && <span className="timeline-order-number">{timelineOrder.indexOf(i) + 1}</span>}
+                                    </button>
+                                ))}
+                                <button
+                                    className="btn btn-primary"
+                                    onClick={submitTimelineOrder}
+                                    disabled={showFeedback || timelineOrder.length !== question.items.length}
+                                    style={{width: '100%', marginTop: '10px'}}
+                                >
+                                    Controleer Volgorde
+                                </button>
+                            </div>
+                        )}
+
+                        {question.type === 'matching' && (
+                            <div>
+                                <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px'}}>
+                                    <div>
+                                        <p style={{fontWeight: 'bold', marginBottom: '10px'}}>Links:</p>
+                                        {question.items.map((pair, i) => (
+                                            <button
+                                                key={i}
+                                                style={{
+                                                    padding: '10px',
+                                                    margin: '5px 0',
+                                                    width: '100%',
+                                                    border: `2px solid ${matchingSelections.left === i ? '#f97316' : '#e2e8f0'}`,
+                                                    background: matchingSelections.left === i ? '#fff7ed' : 'white',
+                                                    cursor: 'pointer',
+                                                    borderRadius: '8px',
+                                                    textAlign: 'left'
+                                                }}
+                                                onClick={() => !showFeedback && handleMatchingClick('left', i)}
+                                                disabled={showFeedback}
+                                            >
+                                                {pair.left}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <div>
+                                        <p style={{fontWeight: 'bold', marginBottom: '10px'}}>Rechts:</p>
+                                        {shuffledRightItems.map((item, i) => {
+                                            const isMatched = Object.keys(matchingPairs).some(k => k.endsWith(`-${i}`));
+                                            return (
+                                            <button
+                                                key={i}
+                                                style={{
+                                                    padding: '10px',
+                                                    margin: '5px 0',
+                                                    width: '100%',
+                                                    border: `2px solid ${isMatched ? '#10b981' : matchingSelections.right === i ? '#f97316' : '#e2e8f0'}`,
+                                                    background: isMatched ? '#ecfdf5' : 'white',
+                                                    cursor: showFeedback || isMatched ? 'not-allowed' : 'pointer',
+                                                    borderRadius: '8px',
+                                                    textAlign: 'left',
+                                                    opacity: isMatched ? 0.6 : 1
+                                                }}
+                                                onClick={() => !showFeedback && !isMatched && handleMatchingClick('right', i)}
+                                                disabled={showFeedback || isMatched}
+                                            >
+                                                {item.text}
+                                            </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                                {Object.keys(matchingPairs).length > 0 && !showFeedback && (
+                                    <div style={{margin: '10px 0', padding: '10px', background: '#f8fafc', borderRadius: '8px'}}>
+                                        <p style={{fontSize: '13px', color: '#666', marginBottom: '5px'}}>Gekoppeld:</p>
+                                        {Object.keys(matchingPairs).map(key => {
+                                            const [l, r] = key.split('-').map(Number);
+                                            return <p key={key} style={{fontSize: '13px'}}>• {question.items[l].left} ↔ {shuffledRightItems[r]?.text}</p>;
+                                        })}
+                                    </div>
+                                )}
+                                <button
+                                    className="btn btn-primary"
+                                    onClick={submitMatching}
+                                    disabled={showFeedback || Object.keys(matchingPairs).length !== question.items.length}
+                                    style={{width: '100%', marginTop: '10px'}}
+                                >
+                                    Controleer Koppelingen ({Object.keys(matchingPairs).length}/{question.items.length})
+                                </button>
+                            </div>
+                        )}
+
+                        {showFeedback && (
+                            <div className={`feedback ${isLastCorrect ? 'correct' : 'incorrect'}`}>
+                                {isLastCorrect ? '✓ Correct!' : '✗ Niet helemaal juist'}
+                                {question.explanation && (
+                                    <p style={{marginTop: '8px'}}><strong>Uitleg:</strong> {question.explanation}</p>
+                                )}
+                                {!isLastCorrect && question.type === 'matching' && (
+                                    <div style={{marginTop: '8px'}}>
+                                        <p><strong>Juiste koppelingen:</strong></p>
+                                        {question.items.map((item, i) => <p key={i}>• {item.left} ↔ {item.right}</p>)}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+
+                    {showFeedback && (
+                        <button className="btn btn-primary" onClick={handleNext} style={{width: '100%', marginTop: '20px'}}>
+                            {currentQuestion === questions.length - 1 ? 'Voltooien' : 'Volgende →'}
+                        </button>
+                    )}
+                </div>
+            );
+        }
+
+        function TestView({ allQuestions, onBack, onComplete, onGainXP }) {
+            const [currentQuestion, setCurrentQuestion] = useState(0);
+            const [answers, setAnswers] = useState({});
+            const [matchingPairs, setMatchingPairs] = useState({});
+            const [matchingSelections, setMatchingSelections] = useState({ left: null, right: null });
+            const [timelineOrder, setTimelineOrder] = useState([]);
+            const [showFeedback, setShowFeedback] = useState(false);
+            const [isLastCorrect, setIsLastCorrect] = useState(null);
+            const [streak, setStreak] = useState(0);
+            const [correctCount, setCorrectCount] = useState(0);
+            const [shuffledRightItems, setShuffledRightItems] = useState([]);
+
+            const startTimeRef = useRef(Date.now());
+            const [timeLeft, setTimeLeft] = useState(30 * 60);
+            const question = allQuestions[currentQuestion];
+
+            useEffect(() => {
+                const timer = setInterval(() => {
+                    const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
+                    const remaining = Math.max(0, 30 * 60 - elapsed);
+                    setTimeLeft(remaining);
+                    if (remaining <= 0) {
+                        clearInterval(timer);
+                        const grade = (correctCount / allQuestions.length * 9) + 1;
+                        onComplete({ correct: correctCount, total: allQuestions.length, grade: Math.min(10, Math.max(1, grade)) });
+                    }
+                }, 1000);
+                return () => clearInterval(timer);
+            }, []);
+
+            useEffect(() => {
+                if (question && question.type === 'matching') {
+                    const rightItems = question.items.map((item, i) => ({ text: item.right, originalIndex: i }));
+                    setShuffledRightItems(shuffleArray(rightItems));
+                }
+            }, [currentQuestion]);
+
+            const timeLeftStr = `${Math.floor(timeLeft / 60)}:${String(timeLeft % 60).padStart(2, '0')}`;
+
+            const normalizeText = (text) => {
+                return text.toLowerCase()
+                    .replace(/é|è|ê|ë/g, 'e')
+                    .replace(/à|á|â|ä/g, 'a')
+                    .replace(/ï|î|í|ì/g, 'i')
+                    .replace(/ö|ô|ó|ò/g, 'o')
+                    .replace(/ü|û|ú|ù/g, 'u')
+                    .trim();
+            };
+
+            const matchKeyword = (text, keyword) => {
+                const normalized = normalizeText(text);
+                const normalizedKw = normalizeText(keyword);
+                return normalized.includes(normalizedKw) || normalizedKw.includes(normalized);
+            };
+
+            const evaluateOpenQuestion = (userAnswer, keywords) => {
+                if (!keywords || keywords.length === 0) return userAnswer.trim().length > 5;
+                
+                let matchCount = 0;
+                for (let kw of keywords) {
+                    if (matchKeyword(userAnswer, kw)) {
+                        matchCount++;
+                    }
+                }
+                return matchCount >= Math.max(2, Math.ceil(keywords.length * 0.3));
+            };
+
+            const handleAnswer = (answer) => {
+                let isCorrect = false;
+
+                if (question.type === 'multiple_choice') {
+                    isCorrect = answer === question.correct;
+                } else if (question.type === 'true_false') {
+                    isCorrect = (answer === 0) === question.correct;
+                } else if (question.type === 'fill_blank') {
+                    const userText = answer.trim();
+                    isCorrect = question.keywords.some(kw => matchKeyword(userText, kw));
+                } else if (question.type === 'open') {
+                    isCorrect = evaluateOpenQuestion(answer, question.keywords);
+                }
+
+                setAnswers(prev => ({ ...prev, [currentQuestion]: answer }));
+                setIsLastCorrect(isCorrect);
+                setShowFeedback(true);
+
+                if (isCorrect) {
+                    setCorrectCount(c => c + 1);
+                    setStreak(s => s + 1);
+                    onGainXP(10);
+                    confetti({ particleCount: 100, spread: 70 });
+                } else {
+                    setStreak(0);
+                    onGainXP(2);
+                }
+            };
+
+            const handleTimeline = (itemIndex) => {
+                setTimelineOrder(prev => [...prev, itemIndex]);
+            };
+
+            const checkTimelineCorrect = () => {
+                const expectedOrder = question.items.map((_, i) => i).sort((a, b) => question.correct[a] - question.correct[b]);
+                return JSON.stringify(timelineOrder) === JSON.stringify(expectedOrder);
+            };
+
+            const submitTimelineOrder = () => {
+                const isCorrect = checkTimelineCorrect();
+                setIsLastCorrect(isCorrect);
+                setShowFeedback(true);
+
+                if (isCorrect) {
+                    setCorrectCount(c => c + 1);
+                    setStreak(s => s + 1);
+                    onGainXP(10);
+                    confetti({ particleCount: 100, spread: 70 });
+                } else {
+                    setStreak(0);
+                    onGainXP(2);
+                }
+            };
+
+            const handleMatchingClick = (side, index) => {
+                if (side === 'left') {
+                    setMatchingSelections({ left: index, right: null });
+                } else {
+                    if (matchingSelections.left === null) return;
+                    const pairKey = `${matchingSelections.left}-${index}`;
+                    setMatchingPairs(prev => ({ ...prev, [pairKey]: true }));
+                    setMatchingSelections({ left: null, right: null });
+                }
+            };
+
+            const checkMatchingCorrect = () => {
+                const correctPairs = question.items.length;
+                if (Object.keys(matchingPairs).length !== correctPairs) return false;
+
+                for (const key of Object.keys(matchingPairs)) {
+                    const [leftIdx, shuffledRightIdx] = key.split('-').map(Number);
+                    const originalRightIdx = shuffledRightItems[shuffledRightIdx]?.originalIndex;
+                    if (leftIdx !== originalRightIdx) return false;
+                }
+                return true;
+            };
+
+            const submitMatching = () => {
+                if (Object.keys(matchingPairs).length !== question.items.length) {
+                    alert('Koppel alstublieft alle paren voordat je verzamelt!');
+                    return;
+                }
+
+                const isCorrect = checkMatchingCorrect();
+                setIsLastCorrect(isCorrect);
+                setShowFeedback(true);
+
+                if (isCorrect) {
+                    setCorrectCount(c => c + 1);
+                    setStreak(s => s + 1);
+                    onGainXP(10);
+                    confetti({ particleCount: 100, spread: 70 });
+                } else {
+                    setStreak(0);
+                    onGainXP(2);
+                }
+            };
+
+            const handleNext = () => {
+                if (currentQuestion < allQuestions.length - 1) {
+                    setCurrentQuestion(c => c + 1);
+                    setShowFeedback(false);
+                    setTimelineOrder([]);
+                    setMatchingPairs({});
+                    setMatchingSelections({ left: null, right: null });
+                    setIsLastCorrect(null);
+                } else {
+                    const grade = (correctCount / allQuestions.length * 9) + 1;
+                    onComplete({ correct: correctCount, total: allQuestions.length, grade: Math.min(10, Math.max(1, grade)) });
+                }
+            };
+
+            const handleCheck = (e) => {
+                if (question.type === 'fill_blank') {
+                    const input = e.target.closest('.question-card').querySelector('input');
+                    handleAnswer(input.value);
+                }
+            };
+
+            const streakBadge = streak >= 3 ? `🔥 ${streak}x Streak!` : '';
+
+            return (
+                <div>
+                    <div className="test-controls">
+                        <span>{currentQuestion + 1} / {allQuestions.length}</span>
+                        <span className="timer">⏱ {timeLeftStr}</span>
+                        <button className="btn btn-secondary" onClick={onBack}>Afbreken</button>
+                    </div>
+
+                    <div className="practice-view">
+                        {streakBadge && <div style={{textAlign: 'center', color: '#f97316', fontWeight: 'bold', marginBottom: '10px'}}>{streakBadge}</div>}
+                        <div className="question-card">
+                            <div className="question-header">
+                                <span className="question-number">Vraag {currentQuestion + 1} van {allQuestions.length}</span>
+                                {isLastCorrect !== null && (
+                                    <span style={{color: isLastCorrect ? '#10b981' : '#ef4444', fontWeight: 'bold'}}>
+                                        {isLastCorrect ? '✓ Correct!' : '✗ Incorrect'}
+                                    </span>
+                                )}
+                            </div>
+                            <p className="question-text">{question.question}</p>
+
+                            {question.type === 'multiple_choice' && (
+                                <div className="options">
+                                    {question.options.map((opt, i) => (
+                                        <button
+                                            key={i}
+                                            className={`option ${answers[currentQuestion] === i ? 'selected' : ''} ${showFeedback ? (i === question.correct ? 'correct' : answers[currentQuestion] === i ? 'incorrect' : '') : ''}`}
+                                            onClick={() => !showFeedback && handleAnswer(i)}
+                                            disabled={showFeedback}
+                                        >
+                                            {opt}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+
+                            {question.type === 'true_false' && (
+                                <div className="options">
+                                    {['Waar', 'Onwaar'].map((opt, i) => (
+                                        <button
+                                            key={i}
+                                            className={`option ${answers[currentQuestion] === i ? 'selected' : ''} ${showFeedback ? ((i === 0) === question.correct ? 'correct' : answers[currentQuestion] === i ? 'incorrect' : '') : ''}`}
+                                            onClick={() => !showFeedback && handleAnswer(i)}
+                                            disabled={showFeedback}
+                                        >
+                                            {opt}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+
+                            {question.type === 'fill_blank' && (
+                                <div>
+                                    <input
+                                        type="text"
+                                        className="text-input"
+                                        placeholder="Typ het antwoord..."
+                                        disabled={showFeedback}
+                                    />
+                                    <button
+                                        className="btn btn-primary"
+                                        onClick={handleCheck}
+                                        disabled={showFeedback}
+                                    >
+                                        Controleer
+                                    </button>
+                                </div>
+                            )}
+
+                            {question.type === 'open' && (
+                                <div>
+                                    <textarea
+                                        className="text-input"
+                                        style={{minHeight: '100px', fontFamily: 'inherit', resize: 'vertical'}}
+                                        placeholder="Schrijf je antwoord hier..."
+                                        disabled={showFeedback}
+                                    />
+                                    <button
+                                        className="btn btn-primary"
+                                        onClick={(e) => {
+                                            const textarea = e.target.closest('.question-card').querySelector('textarea');
+                                            handleAnswer(textarea.value);
+                                        }}
+                                        disabled={showFeedback}
+                                    >
+                                        Controleer
+                                    </button>
+                                </div>
+                            )}
+
+                            {question.type === 'timeline' && (
+                                <div>
+                                    <p style={{marginBottom: '10px', color: '#666'}}>Klik op de items in chronologische volgorde:</p>
+                                    {question.items.map((item, i) => (
+                                        <button
+                                            key={i}
+                                            className={`timeline-order-item ${timelineOrder.includes(i) ? 'selected' : ''}`}
+                                            onClick={() => !showFeedback && handleTimeline(i)}
+                                            disabled={showFeedback || timelineOrder.includes(i)}
+                                        >
+                                            <span>{item}</span>
+                                            {timelineOrder.includes(i) && <span className="timeline-order-number">{timelineOrder.indexOf(i) + 1}</span>}
+                                        </button>
+                                    ))}
+                                    <button
+                                        className="btn btn-primary"
+                                        onClick={submitTimelineOrder}
+                                        disabled={showFeedback || timelineOrder.length !== question.items.length}
+                                        style={{width: '100%', marginTop: '10px'}}
+                                    >
+                                        Controleer Volgorde
+                                    </button>
+                                </div>
+                            )}
+
+                            {question.type === 'matching' && (
+                                <div>
+                                    <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px'}}>
+                                        <div>
+                                            <p style={{fontWeight: 'bold', marginBottom: '10px'}}>Links:</p>
+                                            {question.items.map((pair, i) => (
+                                                <button
+                                                    key={i}
+                                                    style={{
+                                                        padding: '10px',
+                                                        margin: '5px 0',
+                                                        width: '100%',
+                                                        border: `2px solid ${matchingSelections.left === i ? '#f97316' : '#e2e8f0'}`,
+                                                        background: matchingSelections.left === i ? '#fff7ed' : 'white',
+                                                        cursor: 'pointer',
+                                                        borderRadius: '8px',
+                                                        textAlign: 'left'
+                                                    }}
+                                                    onClick={() => !showFeedback && handleMatchingClick('left', i)}
+                                                    disabled={showFeedback}
+                                                >
+                                                    {pair.left}
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <div>
+                                            <p style={{fontWeight: 'bold', marginBottom: '10px'}}>Rechts:</p>
+                                            {shuffledRightItems.map((item, i) => {
+                                                const isMatched = Object.keys(matchingPairs).some(k => k.endsWith(`-${i}`));
+                                                return (
+                                                <button
+                                                    key={i}
+                                                    style={{
+                                                        padding: '10px',
+                                                        margin: '5px 0',
+                                                        width: '100%',
+                                                        border: `2px solid ${isMatched ? '#10b981' : '#e2e8f0'}`,
+                                                        background: isMatched ? '#ecfdf5' : 'white',
+                                                        cursor: showFeedback || isMatched ? 'not-allowed' : 'pointer',
+                                                        borderRadius: '8px',
+                                                        textAlign: 'left',
+                                                        opacity: isMatched ? 0.6 : 1
+                                                    }}
+                                                    onClick={() => !showFeedback && !isMatched && handleMatchingClick('right', i)}
+                                                    disabled={showFeedback || isMatched}
+                                                >
+                                                    {item.text}
+                                                </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                    <button
+                                        className="btn btn-primary"
+                                        onClick={submitMatching}
+                                        disabled={showFeedback || Object.keys(matchingPairs).length !== question.items.length}
+                                        style={{width: '100%', marginTop: '10px'}}
+                                    >
+                                        Controleer Koppelingen ({Object.keys(matchingPairs).length}/{question.items.length})
+                                    </button>
+                                </div>
+                            )}
+
+                            {showFeedback && (
+                                <div className={`feedback ${isLastCorrect ? 'correct' : 'incorrect'}`}>
+                                    {isLastCorrect ? '✓ Correct!' : '✗ Niet helemaal juist'}
+                                    {question.explanation && (
+                                        <p style={{marginTop: '8px'}}><strong>Uitleg:</strong> {question.explanation}</p>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+
+                        {showFeedback && (
+                            <button className="btn btn-primary" onClick={handleNext} style={{width: '100%', marginTop: '20px'}}>
+                                {currentQuestion === allQuestions.length - 1 ? 'Resultaten' : 'Volgende →'}
+                            </button>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function ResultsScreen({ results, onBackToDashboard }) {
+            return (
+                <div className="app">
+                    <header><h1>📊 Test Resultaten</h1></header>
+                    <div className="content">
+                        <div className="results-screen">
+                            <h2>Gefeliciteerd! 🎉</h2>
+                            <div className="grade-circle">{results.grade.toFixed(1)}</div>
+                            <div className="results-details">
+                                <p><span>Correct</span><span style={{fontWeight: 'bold'}}>{results.correct}/{results.total}</span></p>
+                                <p><span>Percentage</span><span style={{fontWeight: 'bold'}}>{(results.correct/results.total*100).toFixed(1)}%</span></p>
+                                <p><span>Beoordeling</span><span style={{fontWeight: 'bold', color: results.grade >= 5.5 ? '#10b981' : '#ef4444'}}>{results.grade >= 5.5 ? 'Voldoende ✓' : 'Onvoldoende ✗'}</span></p>
+                            </div>
+                            <button className="btn btn-primary" onClick={onBackToDashboard} style={{width: '100%', marginTop: '30px'}}>Terug naar Dashboard</button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
